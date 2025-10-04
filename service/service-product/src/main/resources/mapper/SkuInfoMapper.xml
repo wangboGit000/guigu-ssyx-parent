@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.ssyx.product.mapper.SkuInfoMapper">
+
+    <resultMap id="skuInfoMap" type="com.atguigu.ssyx.model.product.SkuInfo" autoMapping="true"></resultMap>
+
+    <!--验证库存-->
+    <select id="checkStock" resultMap="skuInfoMap">
+        select id,
+               category_id,
+               attr_group_id,
+               sku_type,
+               sku_name,
+               img_url,
+               per_limit,
+               publish_status,
+               check_status,
+               is_new_person,
+               sort,
+               sku_code,
+               price,
+               market_price,
+               stock,
+               lock_stock,
+               low_stock,
+               sale,
+               ware_id,
+               version
+        from sku_info
+        where id = #{skuId}
+          and stock - lock_stock >= #{skuNum}
+          and is_deleted = 0 for update
+    </select>
+
+    <!--锁定库存-->
+    <update id="lockStock">
+        update sku_info
+        set lock_stock = lock_stock + #{skuNum}
+        where id = #{skuId}
+          and is_deleted = 0
+    </update>
+
+    <!--批量解锁库存-->
+    <update id="unlockStocks">
+        update sku_info
+        set lock_stock =
+        case id
+        <foreach collection="list" item="vo">
+            when #{vo.skuId} then lock_stock - #{vo.skuNum}
+        </foreach>
+        end
+        where id in
+        <foreach collection="list" item="vo" open="(" close=")" separator=",">
+            #{vo.skuId}
+        </foreach>
+        and is_deleted = 0
+    </update>
+
+    <!--批量扣减库存-->
+    <update id="minusStocks">
+        update sku_info
+        set
+        stock = case id
+        <foreach collection="list" item="vo">
+            when #{vo.skuId} then stock - #{vo.skuNum}
+        </foreach>
+        end,
+        lock_stock = case id
+        <foreach collection="list" item="vo">
+            when #{vo.skuId} then lock_stock - #{vo.skuNum}
+        </foreach>
+        end,
+        sale = case id
+        <foreach collection="list" item="vo">
+            when #{vo.skuId} then sale + #{vo.skuNum}
+        </foreach>
+        end
+        where id in
+        <foreach collection="list" item="vo" open="(" close=")" separator=",">
+            #{vo.skuId}
+        </foreach>
+        and is_deleted = 0
+    </update>
+</mapper>

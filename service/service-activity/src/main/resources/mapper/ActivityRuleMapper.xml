@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.ssyx.activity.mapper.ActivityRuleMapper">
+
+    <select id="selectBySkuIdActivityRules" resultType="com.atguigu.ssyx.model.activity.ActivityRule">
+        select rule.id,
+               rule.activity_id,
+               rule.activity_type,
+               rule.condition_amount,
+               rule.condition_num,
+               rule.benefit_amount,
+               rule.benefit_discount
+        from activity_sku sku
+                 inner join activity_rule rule on sku.activity_id = rule.activity_id
+        where sku.sku_id = #{skuId}
+          and sku.is_deleted = 0
+          and rule.is_deleted = 0
+    </select>
+</mapper>
